@@ -250,7 +250,7 @@ function grupo(key,vazio,act){
  }).join('');
 }
 function ajustes(){
- return '<h2>Backup</h2><p class="sm">Seus dados ficam salvos só neste aparelho. Exporte de vez em quando para não perder. Último backup: '+(bk()?bk().split('-').reverse().join('/'):'nunca')+'.</p>'
+ return '<h2>Backup</h2><p class="sm">Seus dados ficam salvos só neste aparelho. Exporte de vez em quando para não perder. Último backup: '+(bk()?bk().split('-').reverse().join('/'):'nunca')+'.</p><p class="sm">Versão do app: backup-v2 (sem arquivo texto)</p>'
  +'<button class="btn" data-act="exp">Exportar backup</button><button class="btn s" data-act="imp">Importar backup</button><input type="file" id="file" accept=".json" hidden>'
  +'<h2 style="margin-top:22px">Dados</h2><button class="btn r" data-act="zera">Apagar todos os lançamentos</button>';
 }
