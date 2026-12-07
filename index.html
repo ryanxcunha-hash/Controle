@@ -326,7 +326,7 @@ function exporta(){
  const nome='contas-backup.json',txt=JSON.stringify(D);
  (async()=>{try{
   const f=new File([txt],nome,{type:'application/json'});
-  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Backup Minhas contas'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});
   else{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=nome;l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
   try{localStorage.setItem('contas_bk',iso(hoje()))}catch(e){}render();
  }catch(e){}})();
