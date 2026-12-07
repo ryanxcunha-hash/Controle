@@ -230,7 +230,7 @@ function avisos(){
 }
 function contas(){
  const f=(v,t)=>'<button class="f '+(S.filtro===v?'on':'')+'" data-act="filtro" data-v="'+v+'">'+t+'</button>';
- const sc=(t,l,v,ic)=>'<button class="sum '+t+(S.tipo===t?' on':'')+'" data-act="tipo" data-v="'+t+'" aria-pressed="'+(S.tipo===t)+'"><span class="ci">'+ic+'</span><span class="st"><small>'+l+'</small><b>'+brl(v)+'</b></span>'+I.chr+'</button>';
+ const sc=(t,l,v,ic)=>'<button class="sum '+t+(S.tipo===t?' on':'')+'" data-act="tipo" data-v="'+t+'" aria-pressed="'+(S.tipo===t)+'"><span class="ci">'+ic+'</span><span class="st"><small>'+l+'</small><b>'+brl(v)+'</b></span></button>';
  let h='<label class="srch">'+I.src+'<input id="q" type="search" placeholder="Buscar…" value="'+esc(S.q)+'" autocomplete="off"></label>';
  h+='<div class="sums">'+sc('receber','A receber',sum('receber'),I.dn)+sc('pagar','A pagar',sum('pagar'),I.up)+'</div>'+avisos();
  h+='<div class="chips">'+f('todos','Todos')+f('pendentes','Pendentes')+f('atrasados','Atrasados')+f('pagos','Pagos')+(S.filtro==='semana'?'<button class="f on" data-act="filtro" data-v="todos">Próximos 7 dias ✕</button>':'')+(S.pessoa?'<button class="f on" data-act="limpa">'+esc(S.pessoa)+' ✕</button>':'')+'</div>';
@@ -323,7 +323,7 @@ function cobra(k){
  window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank');
 }
 function exporta(){
- const nome='contas-backup-'+iso(hoje())+'.json',txt=JSON.stringify(D);
+ const nome='contas-backup.json',txt=JSON.stringify(D);
  (async()=>{try{
   const f=new File([txt],nome,{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Backup Minhas contas'});
