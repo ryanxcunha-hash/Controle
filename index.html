@@ -245,12 +245,9 @@ function lista(){
 }
 function avisos(){
  const L=D.filter(x=>x.tipo===S.tipo&&!x.pago),h0=hoje();
- const at=L.filter(late),sv=L.filter(sem);
+ const at=L.filter(late);
  let h='';
- if(sv.length)h+='<button class="ban" data-act="semana">'+I.cal+'<span>'+sv.length+(sv.length>1?' parcelas vencem':' parcela vence')+' nos próximos 7 dias<small>'+brl(sv.reduce((a,x)=>a+rest(x),0))+' no total</small></span>'+I.chr+'</button>';
  if(at.length)h+='<button class="ban bad" data-act="filtro" data-v="atrasados"><span>⚠ '+at.length+(at.length>1?' parcelas atrasadas':' parcela atrasada')+' · '+brl(at.reduce((a,x)=>a+rest(x),0))+'</span>'+I.chr+'</button>';
- const b=bk(),dias=b?Math.round((h0-parse(b))/864e5):null;
- if(D.length&&(dias===null||dias>7))h+='<button class="ban bk" data-act="tab" data-v="ajustes"><span>Faça um backup dos seus dados'+(dias===null?' (nunca feito)':' (último há '+dias+' dias)')+'</span>'+I.chr+'</button>';
  return h;
 }
 function meses(){
