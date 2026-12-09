@@ -127,6 +127,7 @@ input:focus,button:focus-visible{outline:2px solid var(--g);outline-offset:1px}
 <div id="pv" hidden><div class="pvh"><b>Pré-visualização do PDF</b><button class="pvx" data-act="pdfx" aria-label="Fechar">✕</button></div><div id="pvb"></div><div class="pvf"><div><button class="btn" data-act="pdfsend" style="margin:0 0 8px">Enviar PDF</button><button class="btn s" data-act="pdfx" style="margin:0">Voltar</button></div></div></div>
 <script>
 const KEY='contas_v1';
+const VER='v3 · 09/12/2026';
 let D=[];try{D=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 const S={tab:'contas',tipo:'receber',filtro:'todos',pessoa:'',q:'',open:new Set()};
 function migrate(){
@@ -284,9 +285,10 @@ function grupo(key,vazio,act){
  }).join('');
 }
 function ajustes(){
- return '<h2>Backup</h2><p class="sm">Seus dados ficam salvos só neste aparelho. Exporte de vez em quando para não perder. Último backup: '+(bk()?bk().split('-').reverse().join('/'):'nunca')+'.</p><p class="sm">Versão do app: backup-v2 (sem arquivo texto)</p>'
+ return '<h2>Backup</h2><p class="sm">Seus dados ficam salvos só neste aparelho. Exporte de vez em quando para não perder. Último backup: '+(bk()?bk().split('-').reverse().join('/'):'nunca')+'.</p><p class="sm">Versão do app: '+VER+'</p>'
  +'<button class="btn" data-act="exp">Exportar backup</button><button class="btn s" data-act="imp">Importar backup</button><input type="file" id="file" accept=".json" hidden>'
- +'<h2 style="margin-top:22px">Dados</h2><button class="btn r" data-act="zera">Apagar todos os lançamentos</button>';
+ +'<h2 style="margin-top:22px">Atualização</h2><p class="sm">Se uma mudança no app não aparecer, toque abaixo. Seus lançamentos não são apagados.</p><button class="btn s" data-act="upd">Atualizar app</button>'
++'<h2 style="margin-top:22px">Dados</h2><button class="btn r" data-act="zera">Apagar todos os lançamentos</button>';
 }
 function render(){
  head();
@@ -512,6 +514,12 @@ async function pdfSend(){
  const u=URL.createObjectURL(new Blob([PV.u8],{type:'application/pdf'})),l=document.createElement('a');l.href=u;l.download=PV.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
 }
 /* ===== fim PDF ===== */
+async function atualiza(b){
+ b.textContent='Atualizando…';
+ try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}}catch(e){}
+ try{if(window.caches){const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}}catch(e){}
+ const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString());
+}
 document.addEventListener('click',e=>{
  if(e.target.id==='sheet'){$('#sheet').hidden=true;return}
  const b=e.target.closest('[data-act]');if(!b)return;
@@ -541,6 +549,7 @@ document.addEventListener('click',e=>{
  else if(a==='pago'){const x=D.find(i=>i.id===id);x.pago=!x.pago;x.pg=x.pago?x.valor:0;x.pd=x.pago?iso(hoje()):'';save();render()}
  else if(a==='abre'){const k=b.dataset.k;S.open.has(k)?S.open.delete(k):S.open.add(k);render()}
  else if(a==='delg'){const k=b.dataset.k;U=JSON.stringify(D);D=D.filter(i=>i.g!==k);S.open.delete(k);save();render();toast('Dívida excluída',1)}
+ else if(a==='upd'){atualiza(b)}
  else if(a==='exp')exporta();
  else if(a==='imp')$('#file').click();
  else if(a==='zera'){if(confirm('Apagar todos os lançamentos? Isso não pode ser desfeito.')){D=[];save();render()}}
@@ -559,7 +568,7 @@ try{
  $('#mf').href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'Minhas contas',short_name:'Contas',display:'standalone',background_color:'#1c2028',theme_color:'#1c2028',icons:[{src:u180,sizes:'180x180',type:'image/png'},{src:u512,sizes:'512x512',type:'image/png'}]}));
 }catch(e){}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js')}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}catch(e){}
 migrate();render();
 </script>
 </body>
