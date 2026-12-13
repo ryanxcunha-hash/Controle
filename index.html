@@ -122,6 +122,8 @@ input:focus,button:focus-visible{outline:2px solid var(--g);outline-offset:1px}
 .pb i{display:block;height:100%;background:var(--g);border-radius:3px}
 .dli small{display:block;font-size:12px;color:var(--mut);margin-top:5px}
 .dli small.bad{color:var(--red)}
+.dt .chev{width:16px;height:16px;margin-left:-2px}.card.open .dli .chev{transform:none}.card.open .dli.open .chev{transform:rotate(90deg)}
+.dli .parc{border-top:0;padding-top:0}
 .dtt{display:flex;justify-content:space-between;padding-top:12px;font-size:16px;font-weight:700}
 .dtt span:last-child{color:var(--g);font-size:18px}
 .dtm{display:flex;justify-content:space-between;padding:6px 0 4px;font-size:14px;color:var(--mut)}
@@ -221,38 +223,61 @@ function agrupa(L,mes){
  });
  return out;
 }
-function cardHtml(G){
- const open=S.open.has(G.g),quit=!G.next;
- const[c,t]=quit?['ok',G.mm&&G.pagas<G.n?'Pago no mês':'Quitado']:status(G.next);
+function parcHtml(G){
  const pc=G.tipo==='pagar'?' p':'';
- let h='<div class="card'+(open?' open':'')+'"><button class="gh" data-act="abre" data-k="'+esc(G.g)+'" aria-expanded="'+open+'"><div class="row"><div class="av">'+esc(ini(G.pessoa))+'</div>'
- +'<div class="mid"><b>'+esc(G.pessoa)+'</b>'+(G.desc?'<span class="sub">'+esc(G.desc)+'</span>':'')+'</div>'
- +'<div class="vb"><span class="val'+pc+'">'+brl(quit?G.total:G.rest)+'</span><small>'+(quit?'total':'restante')+'</small></div>'+I.chr+'</div>'
- +'<div class="tags">'+(G.n>1?'<span class="par">'+I.clk+G.pagas+' de '+G.n+'</span>'+(c==='due'?'<span class="sep"></span>':''):'')+'<span class="tag '+c+'">'+(c==='bad'?I.cal:'')+t+'</span>'+(G.cartao?'<span class="tag">'+esc(G.cartao)+'</span>':'')+'</div></button>';
+ return '<div class="parc" style="margin-top:8px"><button class="btn s" data-act="pdf" data-k="'+esc(G.g)+'" style="margin:6px 0 4px">Ver e enviar PDF</button>'+G.it.map(x=>{
+  const[c2,t2]=status(x);
+  return '<div class="pr"><button class="ck'+(x.pago?' on':'')+'" data-act="pago" data-id="'+x.id+'" aria-label="'+(x.pago?'Desfazer pagamento':'Marcar como pago')+'">✓</button>'
+  +'<div class="pm"><b>'+(G.n>1?'Parcela '+(x.p||1)+'/'+G.n:'Parcela única')+'</b><span class="tag '+c2+'">'+t2+'</span>'+(!x.pago&&x.pg>0?'<span class="tag">Falta '+brl(rest(x))+'</span>':'')+'</div>'
+  +'<span class="pv'+pc+'">'+brl(x.valor)+'</span>'
+  +'<div class="pl">'+(x.pago?'':'<button class="lnk" data-act="parcial" data-id="'+x.id+'">Pagar parte</button>')+'<button class="lnk" data-act="edit" data-id="'+x.id+'">Editar</button></div></div>';
+ }).join('')
+ +'<div class="acts" style="border:0;margin-top:6px;padding-top:0"><button data-act="editg" data-k="'+esc(G.g)+'">Editar dívida</button><button class="d" data-act="delg" data-k="'+esc(G.g)+'">Excluir dívida</button></div></div>';
+}
+function itemRow(g){
+ const open=S.open.has(g.g),quit=!g.next,fl=g.n-g.pagas,at=g.it.some(late);
+ return '<div class="dli'+(open?' open':'')+'"><button class="gh" data-act="abre" data-k="'+esc(g.g)+'" aria-expanded="'+open+'"><div class="dt"><span class="dn">'+esc(g.desc||'Sem nome')+'</span><span class="dp">'+g.pagas+'/'+g.n+'</span><span class="dv">'+brl(g.next?g.next.valor:g.it[0].valor)+'</span>'+I.chr+'</div>'
+ +'<div class="pb"><i style="width:'+Math.round(g.pagas/g.n*100)+'%"></i></div>'
+ +'<small'+(at?' class="bad"':'')+'>'+(quit?'Quitado':(at?'Atrasada · ':'')+'Falta'+(fl===1?'':'m')+' '+pl(fl)+' · '+brl(g.rest))+'</small></button>'
+ +(open?parcHtml(g):'')+'</div>';
+}
+function cardHtml(P){
+ const open=S.open.has(P.key),eg=P.eg,quit=!P.next,pc=P.tipo==='pagar'?' p':'';
+ const[c,t]=quit?['ok',P.mm&&eg.some(g=>g.pagas<g.n)?'Pago no mês':'Quitado']:status(P.next);
+ const val=eg.reduce((a,g)=>a+(quit?g.total:g.rest),0);
+ const pend=P.gl.filter(g=>g.next),nomes=(pend.length?pend:P.gl).map(g=>g.desc).filter(Boolean).join(', ');
+ const cart=[...new Set(eg.map(g=>g.cartao).filter(Boolean))];
+ const par=eg.length>1?'<span class="par">'+I.clk+eg.length+' itens</span>':(eg[0].n>1?'<span class="par">'+I.clk+eg[0].pagas+' de '+eg[0].n+'</span>':'');
+ let h='<div class="card'+(open?' open':'')+'"><button class="gh" data-act="abre" data-k="'+esc(P.key)+'" aria-expanded="'+open+'"><div class="row"><div class="av">'+esc(ini(P.pessoa))+'</div>'
+ +'<div class="mid"><b>'+esc(P.pessoa)+'</b>'+(nomes?'<span class="sub">'+esc(nomes)+'</span>':'')+'</div>'
+ +'<div class="vb"><span class="val'+pc+'">'+brl(val)+'</span><small>'+(quit?'total':'restante')+'</small></div>'+I.chr+'</div>'
+ +'<div class="tags">'+par+(par&&c==='due'?'<span class="sep"></span>':'')+'<span class="tag '+c+'">'+(c==='bad'?I.cal:'')+t+'</span>'+cart.map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+'</div></button>';
  if(open){
-  h+='<div class="parc"><div class="two" style="margin:10px 0 4px"><button class="btn s" data-act="pdf" data-k="'+esc(G.g)+'" style="margin:0">Ver e enviar PDF</button><button class="btn s" data-act="det" data-n="'+esc(G.pessoa)+'" data-t="'+G.tipo+'" style="margin:0">Ver detalhes</button></div>'+G.it.map(x=>{
-   const[c2,t2]=status(x);
-   return '<div class="pr"><button class="ck'+(x.pago?' on':'')+'" data-act="pago" data-id="'+x.id+'" aria-label="'+(x.pago?'Desfazer pagamento':'Marcar como pago')+'">✓</button>'
-   +'<div class="pm"><b>'+(G.n>1?'Parcela '+(x.p||1)+'/'+G.n:'Parcela única')+'</b><span class="tag '+c2+'">'+t2+'</span>'+(!x.pago&&x.pg>0?'<span class="tag">Falta '+brl(rest(x))+'</span>':'')+'</div>'
-   +'<span class="pv'+pc+'">'+brl(x.valor)+'</span>'
-   +'<div class="pl">'+(x.pago?'':'<button class="lnk" data-act="parcial" data-id="'+x.id+'">Pagar parte</button>')+'<button class="lnk" data-act="edit" data-id="'+x.id+'">Editar</button></div></div>';
-  }).join('')
-  +'<div class="acts" style="border:0;margin-top:6px;padding-top:0">'+(G.tipo==='receber'&&!quit?'<button data-act="zap" data-k="'+esc(G.g)+'">Cobrar no WhatsApp</button>':'')
-  +'<button data-act="editg" data-k="'+esc(G.g)+'">Editar dívida</button><button class="d" data-act="delg" data-k="'+esc(G.g)+'">Excluir dívida</button></div></div>';
+  const d=detData(P.pessoa,P.tipo),gs=P.gl.slice().sort((a,b)=>(a.next?0:1)-(b.next?0:1)||((a.next&&b.next)?(a.next.venc<b.next.venc?-1:1):0));
+  h+='<div class="parc"><div class="dhd"><span>ITEM</span><span>PAGAS · VALOR DA PARCELA</span></div>'+gs.map(itemRow).join('')
+  +'<div class="dtt"><span>Parcelas de '+d.nm+'</span><span>'+brl(d.mes)+'</span></div><div class="dtm"><span>Falta no total</span><span>'+brl(d.falta)+'</span></div>'
+  +(P.tipo==='receber'&&d.Gs.length?'<button class="btn s" data-act="detzap" data-n="'+esc(P.pessoa)+'" data-t="'+P.tipo+'" style="margin:8px 0 0">Mandar resumo no WhatsApp</button>':'')+'</div>';
  }
  return h+'</div>';
 }
 function lista(){
  let L=D.filter(x=>x.tipo===S.tipo);
  if(S.pessoa)L=L.filter(x=>x.pessoa===S.pessoa);
- let G=agrupa(L,S.filtro==='atrasados'||S.filtro==='semana'?null:S.mes);
+ const mes=S.filtro==='atrasados'||S.filtro==='semana'?null:S.mes,by={};
+ L.forEach(x=>(by[x.pessoa]=by[x.pessoa]||[]).push(x));
+ let G=Object.keys(by).map(n=>{
+  const gl=agrupa(by[n]),eg=mes?agrupa(by[n],mes):gl;
+  if(!eg.length)return null;
+  const next=eg.map(g=>g.next).filter(Boolean).sort((a,b)=>(a.venc||'9')<(b.venc||'9')?-1:1)[0];
+  return{key:'p|'+S.tipo+'|'+n,pessoa:n,tipo:S.tipo,gl,eg,next,mm:!!mes};
+ }).filter(Boolean);
  const q=norm(S.q.trim());
- if(q)G=G.filter(g=>norm(g.pessoa+' '+g.desc+' '+g.cartao).includes(q));
- if(S.filtro==='pendentes')G=G.filter(g=>g.next);
- if(S.filtro==='pagos')G=G.filter(g=>!g.next);
- if(S.filtro==='atrasados')G=G.filter(g=>g.it.some(late));
- if(S.filtro==='semana')G=G.filter(g=>g.it.some(sem));
- const key=g=>(g.next?g.next.venc:g.it[g.it.length-1].venc)||'9';
+ if(q)G=G.filter(P=>norm(P.pessoa+' '+P.gl.map(g=>g.desc+' '+g.cartao).join(' ')).includes(q));
+ if(S.filtro==='pendentes')G=G.filter(P=>P.next);
+ if(S.filtro==='pagos')G=G.filter(P=>!P.next);
+ if(S.filtro==='atrasados')G=G.filter(P=>P.gl.some(g=>g.it.some(late)));
+ if(S.filtro==='semana')G=G.filter(P=>P.gl.some(g=>g.it.some(sem)));
+ const key=P=>(P.next?P.next.venc:'')||'9';
  G.sort((a,b)=>key(a)<key(b)?-1:1);
  return G.length?G.map(cardHtml).join(''):'<div class="empty">Nenhum lançamento aqui.<br>Toque em + para anotar o primeiro.</div>';
 }
@@ -295,9 +320,7 @@ function grupo(key,vazio,act){
   return '<div class="card"><div class="row">'+(key==='pessoa'?'<div class="av">'+esc(ini(n))+'</div>':'')+'<b>'+esc(n||'Sem cartão')+'</b><span class="sm" style="margin:0">'+q+' pendente'+(q===1?'':'s')+'</span></div>'
   +'<div class="two" style="margin-top:8px"><div><div class="sm" style="margin:0">A receber</div><div class="val">'+brl(r)+'</div></div><div><div class="sm" style="margin:0">A pagar</div><div class="val p">'+brl(p)+'</div></div></div>'
   +(key==='pessoa'&&r>0&&p>0?'<div class="sm" style="margin:8px 0 0">Saldo: '+(r>=p?'te devem '+brl(r-p):'você deve '+brl(p-r))+'</div>':'')
-  +(act?'<div class="acts"><button data-act="'+act+'" data-n="'+esc(n)+'">Ver lançamentos</button>'
-  +(key==='pessoa'&&r>0?'<button data-act="det" data-n="'+esc(n)+'" data-t="receber">'+(p>0?'Detalhes a receber':'Ver detalhes')+'</button>':'')
-  +(key==='pessoa'&&p>0?'<button data-act="det" data-n="'+esc(n)+'" data-t="pagar">'+(r>0?'Detalhes a pagar':'Ver detalhes')+'</button>':'')+'</div>':'')+'</div>';
+  +(act?'<div class="acts"><button data-act="'+act+'" data-n="'+esc(n)+'">Ver lançamentos</button></div>':'')+'</div>';
  }).join('');
 }
 function ajustes(){
@@ -324,22 +347,6 @@ function detData(n,t){
  const ref=S.mes||iso(hoje()).slice(0,7);
  const mes=Gs.reduce((a,g)=>a+g.it.filter(x=>!x.pago&&mk(x)===ref).reduce((b,x)=>b+rest(x),0),0);
  return{Gs,ref,mes,falta:Gs.reduce((a,g)=>a+g.rest,0),nm:MF[+ref.slice(5)-1]};
-}
-function det(n,t){
- const d=detData(n,t);
- const rows=d.Gs.map(g=>{
-  const fl=g.n-g.pagas,at=g.it.some(late);
-  return '<div class="dli"><div class="dt"><span class="dn">'+esc(g.desc||'Sem nome')+'</span><span class="dp">'+g.pagas+'/'+g.n+'</span><span class="dv">'+brl(g.next.valor)+'</span></div>'
-  +'<div class="pb"><i style="width:'+Math.round(g.pagas/g.n*100)+'%"></i></div>'
-  +'<small'+(at?' class="bad"':'')+'>'+(at?'Atrasada · ':'')+'Falta'+(fl===1?'':'m')+' '+pl(fl)+' · '+brl(g.rest)+'</small></div>';
- }).join('');
- $('#sh').innerHTML='<h2>'+esc(n)+' · Detalhes</h2><p class="sm" style="margin:0 0 8px">'+(t==='receber'?'O que está te devendo':'O que você deve')+'. Parcelas pagas e valor de cada parcela.</p>'
- +(d.Gs.length?'<div class="dhd"><span>ITEM</span><span>PAGAS · VALOR DA PARCELA</span></div>'+rows
- +'<div class="dtt"><span>Parcelas de '+d.nm+'</span><span>'+brl(d.mes)+'</span></div><div class="dtm"><span>Falta no total</span><span>'+brl(d.falta)+'</span></div>'
- :'<div class="empty">Nada pendente aqui.</div>')
- +(t==='receber'&&d.Gs.length?'<button class="btn" data-act="detzap" data-n="'+esc(n)+'" data-t="'+t+'">Mandar este resumo no WhatsApp</button>':'')
- +'<button class="btn s" data-act="fecha">Fechar</button>';
- $('#sheet').hidden=false;
 }
 function detZap(n,t){
  const d=detData(n,t);if(!d.Gs.length)return;
@@ -590,7 +597,6 @@ document.addEventListener('click',e=>{
  else if(a==='parcial')psheet(id);
  else if(a==='editg')sheet('',b.dataset.k);
  else if(a==='zap')cobra(b.dataset.k);
- else if(a==='det')det(b.dataset.n,b.dataset.t);
  else if(a==='detzap')detZap(b.dataset.n,b.dataset.t);
  else if(a==='pdf')pdfOpen(b.dataset.k);
  else if(a==='pdfsend')pdfSend();
